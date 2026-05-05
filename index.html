@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #57d66e, #2d9003);
+    color: rgb(11, 133, 37);
+    text-align: center;
+    padding-top: 30px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 5px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.cell {
+    width: 100px;
+    height: 100px;
+    background: #46ea0b;
+    font-size: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.cell:hover { background: #076824; }
+
+button {
+    margin: 10px;
+    padding: 10px 20px;
+    border: none;
+    background: hsl(139, 86%, 51%);
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tic Tac Toe</h1>
+
+<!-- Mode Selection -->
+<button onclick="setMode('pvp')">Player vs Player</button>
+<button onclick="setMode('cpu')">Player vs Computer</button>
+
+<h3 id="status">Select Mode to Start</h3>
+
+<div class="board" id="board">
+    <div class="cell" onclick="move(0)"></div>
+    <div class="cell" onclick="move(1)"></div>
+    <div class="cell" onclick="move(2)"></div>
+    <div class="cell" onclick="move(3)"></div>
+    <div class="cell" onclick="move(4)"></div>
+    <div class="cell" onclick="move(5)"></div>
+    <div class="cell" onclick="move(6)"></div>
+    <div class="cell" onclick="move(7)"></div>
+    <div class="cell" onclick="move(8)"></div>
+</div>
+
+<button onclick="resetGame()">Reset</button>
+
+<script>
+let board = ["","","","","","","","",""];
+let currentPlayer = "X";
+let gameActive = false;
+let mode = ""; // pvp or cpu
+
+const winPatterns = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+
+function setMode(selectedMode) {
+    mode = selectedMode;
+    resetGame();
+    gameActive = true;
+    document.getElementById("status").innerText = "Player X's Turn";
+}
+
+function move(index) {
+    if (!gameActive || board[index] !== "") return;
+
+    board[index] = currentPlayer;
+    updateUI();
+
+    if (checkWinner()) return;
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    document.getElementById("status").innerText = `Player ${currentPlayer}'s Turn`;
+
+    // Computer Move
+    if (mode === "cpu" && currentPlayer === "O") {
+        setTimeout(computerMove, 500);
+    }
+}
+
+function computerMove() {
+    let emptyCells = board.map((v,i) => v === "" ? i : null).filter(v => v !== null);
+    let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+
+    board[randomIndex] = "O";
+    updateUI();
+
+    if (checkWinner()) return;
+
+    currentPlayer = "X";
+    document.getElementById("status").innerText = "Player X's Turn";
+}
+
+function updateUI() {
+    document.querySelectorAll(".cell").forEach((cell, i) => {
+        cell.innerText = board[i];
+    });
+}
+
+function checkWinner() {
+    for (let pattern of winPatterns) {
+        let [a,b,c] = pattern;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            document.getElementById("status").innerText = `Player ${board[a]} Wins!`;
+            gameActive = false;
+            return true;
+        }
+    }
+
+    if (!board.includes("")) {
+        document.getElementById("status").innerText = "It's a Draw!";
+        gameActive = false;
+        return true;
+    }
+
+    return false;
+}
+
+function resetGame() {
+    board = ["","","","","","","","",""];
+    currentPlayer = "X";
+    gameActive = false;
+    updateUI();
+    document.getElementById("status").innerText = "Select Mode to Start";
+}
+</script>
+
+</body>
+</html>
